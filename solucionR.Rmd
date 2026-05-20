@@ -1,0 +1,249 @@
+
+## 1. Como puedes comprobar, aparecen muchas columnas denominadas F1970 hasta F2021, estas columnas contienen el año y, su valor de emisión, obtén únicamente 2 columnas, una llamada Year y, otra llamada Value. ¿Cuántas filas x columnas tenías antes y, cuántas tienes ahora?
+
+
+```{r}
+long_df <- read.csv("Annual Surface Temperature Change.csv")
+
+head(long_df)
+```
+
+
+```{r}
+dim(long_df)
+```
+```{r}
+library(tidyr)
+
+df <- pivot_longer(long_df, cols = starts_with("F"), names_to = "Year", values_to = "Values")
+
+dim(df)
+``` 
+```{r} 
+message("La dimensión del antiguo dataframe era de ", nrow(long_df), " filas y ", ncol(long_df), " columnas.")
+message("La dimensión del dataframe actual es de ", nrow(df), " filas y ", ncol(df), " columnas.")
+```
+
+## 2. La columna Year, tiene el valor innecesario "F" para cada uno de los años, borra el carácter "F" de toda la columna y, cambia el tipo de esta columna a numérico
+
+```{r}
+head(df$Year)
+```
+```{r}
+df$Year <- as.integer(substring(df$Year, first = 2))
+
+head(df$Year)
+```
+```{r}
+typeof(df$Year)
+```
+
+## 3. Revisa los valores nulos del dataframe, como tal, la columna Value, tiene ahora muchos más valores nulos que en el dataset original. Calcula cuántos valores nulos (NA) existen en la columna Value tras la reestructuración. Explica brevemente (1–2 líneas) por qué, tras pasar a formato largo, es esperable que aparezcan más nulos en Value respecto al dataset original.
+```{r}
+nulos_values <- sum(is.na(df$Values))
+
+message("El número total de nulos para la columna de 'Values' es de ", nulos_values)
+
+message("\nTras la reestructuración, la columna 'Values' acumula todos los valores nulos que antes estaban dispersos en múltiples columnas. Al pivotar los datos, cada celda del df en formato ancho se convierte en una fila en este nuevo df con formato largo")
+
+```
+
+
+## 4. Si revisamos los datos referentes a países, veremos nombres de países que forman congregaciones de los mismos, por ejemplo "Advanced Economies" o "Eastern Asia", vamos a trabajar solamente, con nombres de países, por lo que, investiga sobre estas agrupaciones de paises y, elimina todos aquellos que consideres, muestra el nº de filas al realizar este filtro de países.
+```{r}
+unique(df$Country)
+```
+```{r}
+agregados <- c("Advanced Economies", "Emerging and Developing Economies", "World", "G7", "G20", "Africa", "Americas", "Asia", "Europe", "Central Asia", "Eastern Asia", "Eastern Europe", "Southern Asia", "Southern Europe", "South-eastern Asia", "Western Asia", "Western Europe", "Sub-Saharan Africa", "Latin America and the Caribbean", "Northern America", "Oceania sub-regions")
+
+df_filtrado <- df[!(df$Country %in% agregados), ]
+
+message ("El número de filas ahora se ha reducido a ", nrow(df_filtrado), " filas mientras que antes era de ", nrow(df), " filas")
+```
+
+
+```{r}
+n_countries_filt<- length(unique(df_filtrado$Country))
+
+n_countries_df<- length(unique(df$Country))
+
+```
+
+
+```{r}
+message("El número de países diferentes en el 'long_df' era de ", n_countries_df , " países, mientras que en nuestro nuevo 'df_filtrado' hemos reducido la duplicidad en los países dejando ", n_countries_filt, " filas")
+```
+
+## 5. Reemplaza los valores nulos de Value con la siguiente estrategia: Para cada Year, reemplaza los NA de Value por la media de Value de ese mismo año. Aplica el proceso para todos los años.Si los valores aparecen en notación científica, ajusta Value para que se muestre con dos decimales.
+```{r}
+library(dplyr)
+
+df_filtrado <- 
+
+df_filtrado%>%
+ group_by(Year) %>%
+ mutate(Values = round(ifelse(is.na(Values), mean(Values, na.rm = TRUE), Values), 2))
+```
+
+
+```{r}
+sum(is.na(df_filtrado$Values))
+```
+
+## 6. En la columna Country aparecen entidades que no son países (por ejemplo, regiones o agrupaciones). Para quedarte solo con países: Conserva únicamente filas cuyo ISO3 tenga exactamente 3 caracteres (nchar(ISO3) == 3). Muestra el número de filas antes y después del filtro.
+
+
+```{r}
+n_filas_og <- nrow(df_filtrado)
+
+df_filtrado <-
+
+df_filtrado%>%
+ filter(nchar(ISO3)==3)
+
+n_filas_final <- nrow(df_filtrado)
+
+message("El número de filas antes previo al filtro era de: ", n_filas_og, ". Tras realizar el fitro, nuestro df se ha reducido a ", n_filas_final, " filas.")
+```
+
+## 7.Vamos a analizar emisiones:Filtra el dataset para quedarte con Gas_Type == "Greenhouse gas".Calcula el total de emisiones por año (un único valor total por Year).Ordena el resultado de forma descendente por el total anual.Finalmente... Responde: ¿Qué 3 años registran las mayores emisiones?
+```{r}
+
+df_filtrado%>%
+  filter(Gas_Type == "Greenhouse gas") %>%
+    group_by(Year)%>%
+      summarize(Total_Anual = sum(Values))%>%
+        arrange(desc(Total_Anual))
+
+```
+
+
+## 8. Con los resultados del apartado anterior: Representa la serie histórica anual en un gráfico.Puedes elegir el paquete de visualización que prefieras (por ejemplo ggplot2, graphics o plotly).
+
+```{r}
+filtro_emisiones<- 
+df_filtrado%>%
+  filter(Gas_Type == "Greenhouse gas") %>%
+    group_by(Year)%>%
+      summarize(Total_Anual = sum(Values))%>%
+        arrange(desc(Total_Anual))
+```
+
+
+```{r}
+library(ggplot2)
+
+ggplot(filtro_emisiones, aes(x=Year, y=Total_Anual)) +
+  geom_area(fill = "lightblue", alpha = 0.5) +
+  geom_line(color = "black", size = 1) +   
+  geom_point(color = "red", size = 2) +      
+  theme_minimal() + 
+  labs(title="Histórico de Emisiones", x= "Año", y="Total de Emisiones")
+```
+
+## 9. Ahora, analizaremos visualmente la situación de España: Filtra el dataset para quedarte con Country solo España. En Gas_Type, selecciona todos excepto "Not Applicable". Muestra en una única visualización la evolución temporal de las emisiones por cada tipo de gas (puede ser con color, facetas, etc., pero debe ser un solo gráfico)
+```{r}
+filtro_esp<-
+
+df_filtrado %>%
+
+  filter(Country=="Spain", Gas_Type != "Not Applicable")%>%
+    group_by(Gas_Type,Year)%>%
+      summarize(Total_Anual = sum(Values))
+```
+
+```{r}
+ggplot(filtro_esp, aes(x = Year, y = Total_Anual, fill = Gas_Type)) +
+  geom_area(alpha = 0.7) +
+  facet_wrap(~Gas_Type, scales = "free") + 
+  theme_minimal() +
+  theme(legend.position = "none") + 
+  labs(
+    title = "Evolución Temporal de Gases en España",
+    x = "Año",
+    y = "Emisiones"
+  )
+```
+
+## 10. Vamos a obtener una nueva categoría llamada "LEVEL_EMISSINONS".
+## A partir del filtrado de España del objetivo anterior: Calcula el total de emisiones por Industry (agregando adecuadamente). Indica qué industria resulta más contaminante en términos de emisiones totales. Si aparece algún resultado extraño sobre la industria (p.ej. categorías agregadas), puedes filtrarlo, indicando la regla aplicada y el motivo.
+
+```{r}
+filtro_level_emissions <- 
+  df_filtrado %>%
+    filter(Country == "Spain") %>% 
+      group_by(Industry) %>%         
+        summarize(Total_emissions = sum(Values, na.rm = TRUE)) %>% 
+          arrange(desc(Total_emissions))
+
+head(filtro_level_emissions)
+```
+
+
+```{r}
+filtro_level_emissions %>% 
+  distinct(Industry)%>%
+  pull(Industry)
+
+
+```
+```{r}
+
+max_emissions <- 
+  
+  filtro_level_emissions %>%
+
+    filter(!Industry %in% c("Not Applicable", "Energy", "Other", "Other Industrial Processes", "Other Product Manufacture and Use", "Other (Not specified elsewhere)", "Other       Transportation", "Industrial Processes and Product Use") ) %>%
+      summarise( max_emissions = max(Total_emissions))%>%
+        pull(max_emissions)
+
+message("La industria que resulta más contaminante es 'Energy Industries' con un valor de ", max_emissions, ". Podemos comprobar que existen otras industrias como 'Not aplicable' y 'Energy' que poseen valores más grandes que 'Energy Industries', sin embargo, he decidido descartarlas como industrias más contaminantes para evitar un problema de duplicidad en los datos. Por ello, es necesario filtrar las categorías que agrupan a otras para evitar la duplicidad de datos y encontrar la fuente específica de contaminación ")
+```
+
+## Tras analizar estos valores, filtra solo: Country == "Spain" Indicator == "Annual Net Emissions/Removals" Calcula las emisiones medias (agregando lo necesario para trabajar con una serie anual interpretable). Crea LEVEL_EMISSIONS con estos tramos: LOW_EMISSIONS: mínimo a 17.00 MED_EMISSIONS: 17.00 a 20.00 HIGH_EMISSIONS: 20.00 a máximo
+
+```{r}
+
+mean_emissions <-
+  
+  df_filtrado %>%
+    filter(Country == "Spain", Indicator == "Annual Net Emissions/Removals") %>%
+        group_by(Year, Gas_Type)%>%
+          summarize(mean_emissions = mean(Values,  na.rm = TRUE))%>%
+            mutate(LEVEL_EMISSIONS = case_when(
+            mean_emissions< 17 ~ "LOW_EMISSIONS",
+            mean_emissions>= 17 & mean_emissions < 20 ~ "MED_EMISSIONS",
+            mean_emissions>= 20 ~ "HIGH_EMISSIONS",
+            TRUE ~ NA_character_))
+            
+```
+
+## Finalmente: Muestra la serie histórica de Annual Net Emissions/Removals para España, representando las emisiones medias en función de LEVEL_EMISSIONS (por ejemplo, coloreando o separando por nivel).
+
+```{r}
+library(plotly)
+
+```
+
+
+```{r}
+serie_anual_media3 <- plot_ly (data = mean_emissions,
+  x = ~Year,
+  y = ~mean_emissions,
+  type = "bar",
+  color = ~LEVEL_EMISSIONS)
+
+serie_anual_media3
+```
+
+
+
+
+
+
+
+
+
+
+
+
