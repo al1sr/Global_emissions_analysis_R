@@ -28,8 +28,7 @@ Este proyecto realiza un análisis exhaustivo y de transformación estadística 
 ## ¿Cómo ejecutarlo?
 1. Asegúrate de tener instalado **R** y **RStudio** en tu equipo.
 2. Descarga el dataset original y colócalo en el directorio de trabajo. (La fuente original en la que se publican los datos filtrados en Kaggle es la
-siguiente: https://www.kaggle.com/datasets/rafsunahmad/global-yearly-temperature-
-change-in-the-surface)
+siguiente: https://www.kaggle.com/datasets/rafsunahmad/global-yearly-temperature-change-in-the-surface)
 3. Instala las dependencias ejecutando en tu consola de R:
    ```R
    install.packages(c("tidyverse", "plotly"))
