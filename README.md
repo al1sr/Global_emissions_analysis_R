@@ -1,34 +1,34 @@
-# Análisis de emisiones globales y cambio climático (R)
+# Analysis of global emissions and climate change (R)
 
-## Descripción del proyecto
-Este proyecto realiza un análisis exhaustivo y de transformación estadística sobre las series históricas de emisiones de gases contaminantes y su relación con el cambio de temperatura superficial. El objetivo es consolidar, reestructurar y limpiar datos complejos para extraer patrones de contaminación por países y sectores industriales.
+## Project description
+This project carries out a comprehensive analysis and statistical transformation of historical time series of greenhouse gas emissions and their relationship with changes in surface temperature. The aim is to consolidate, restructure and clean complex data to identify pollution patterns by country and industrial sector.
 
-**Dataset:** el análisis se basa en los datos del Banco Mundial (Portal de Conocimiento Climático), previamente filtrados y publicados en Kaggle como *"Factors of Global Yearly Temperature Change"*.
+**Dataset:** the analysis is based on data from the World Bank (Climate Knowledge Portal), previously filtered and published on Kaggle as *‘Factors of Global Yearly Temperature Change’*.
 
-## Tecnologías y librerías
-* **R**: lenguaje base para el análisis estadístico.
-* **R Markdown (`.Rmd`)**: para la creación de reportes e informes dinámicos y reproducibles.
-* **Ecosistema Tidyverse (`tidyr` y `dplyr`)**: unión, filtrado avanzado y reestructuración de datasets.
-* **Plotly / Ggplot2**: generación de series temporales dinámicas y visualizaciones interactivas.
+## Technologies and libraries
+* **R**: base language for statistical analysis.
+* **R Markdown (`.Rmd`)**: for creating dynamic and reproducible reports.
+* **Tidyverse ecosystem (`tidyr` and `dplyr`)**: joining, advanced filtering and restructuring of datasets.
+* **Plotly / Ggplot2**: generation of dynamic time series and interactive visualisations.
 
-## Puntos clave del análisis
+## Key points of the analysis
 
-### 1. Reestructuración y pivotado de datos
-* **Normalización de Fuentes**: transformación del dataset original desde un formato ancho (múltiples columnas anuales de `F1970` a `F2021`) a un formato largo con variables explícitas utilizando `pivot_longer()`.
-* **Limpieza de Tipos**: eliminación de prefijos innecesarios en las variables temporales y conversión de la columna de años a tipo numérico entero.
+### 1. Data restructuring and pivoting
+* **Data source normalisation**: transformation of the original dataset from a wide format (multiple annual columns from `F1970` to `F2021`) to a long format with explicit variables using `pivot_longer()`.
+* **Data type cleaning**: removal of unnecessary prefixes from time variables and conversion of the year column to an integer data type.
 
-### 2. Control de calidad y filtrado sectorial
-* **Tratamiento de Nulos**: evaluación y gestión del impacto de los valores faltantes (`NA`) tras la reestructuración de las variables.
-* **Remoción de Duplicidades**: identificación y exclusión estratégica de categorías industriales agregadas (como *Energy* o *Other*) para aislar las fuentes específicas de contaminación sin duplicar los totales.
+### 2. Quality control and sector filtering
+* **Handling of missing values**: assessment and management of the impact of missing values (`NA`) following the restructuring of variables.
+* **Removal of duplicates**: identification and strategic exclusion of aggregated industrial categories (such as *Energy* or *Other*) to isolate specific sources of pollution without duplicating the totals.
 
-### 3. Ingeniería de características (feature engineering)
-* **Análisis Geográfico (España)**: filtrado y cálculo de las emisiones medias anuales agregadas por tipo de gas en el marco nacional.
-* **Segmentación de Niveles**: creación de la variable discreta `LEVEL_EMISSIONS` segmentada en tres tramos estratégicos (LOW, MED y HIGH) para clasificar el volumen histórico de la lesividad ambiental.
+### 3. Feature engineering
+* **Geographical analysis (Spain)**: filtering and calculation of aggregated annual average emissions by gas type at national level.
+* **Level segmentation**: creation of the discrete variable `LEVEL_EMISSIONS`, segmented into three strategic categories (LOW, MED and HIGH) to classify the historical volume of environmental harm.
 
-## ¿Cómo ejecutarlo?
-1. Asegúrate de tener instalado **R** y **RStudio** en tu equipo.
-2. Descarga el dataset original y colócalo en el directorio de trabajo. (La fuente original en la que se publican los datos filtrados en Kaggle es la
-siguiente: https://www.kaggle.com/datasets/rafsunahmad/global-yearly-temperature-change-in-the-surface)
-3. Instala las dependencias ejecutando en tu consola de R:
+## How to run it?
+1. Ensure you have **R** and **RStudio** installed on your computer.
+2. Download the original dataset and place it in your working directory. (The original source where the filtered data is published on Kaggle is
+as follows: https://www.kaggle.com/datasets/rafsunahmad/global-yearly-temperature-change-in-the-surface)
+3. Install the dependencies by running the following in your R console:
    ```R
-   install.packages(c("tidyverse", "plotly"))
+   install.packages(c(‘tidyverse’, ‘plotly’))
