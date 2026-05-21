@@ -1,5 +1,9 @@
 # Analysis of global emissions and climate change (R)
 
+![R](https://img.shields.io/badge/R-%23276DC3.svg?style=for-the-badge&logo=r&logoColor=white)
+![Tidyverse](https://img.shields.io/badge/tidyverse-%23143157.svg?style=for-the-badge&logo=tidyverse&logoColor=white)
+![RStudio](https://img.shields.io/badge/RStudio-%2375AADB.svg?style=for-the-badge&logo=rstudio&logoColor=white)
+
 ## Project description
 This project carries out a comprehensive analysis and statistical transformation of historical time series of greenhouse gas emissions and their relationship with changes in surface temperature. The aim is to consolidate, restructure and clean complex data to identify pollution patterns by country and industrial sector.
 
